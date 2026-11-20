@@ -27,6 +27,8 @@ def download_one(league, start_year):
     url = BASE_URL.format(season=code, league=league)
     response = requests.get(url, timeout=30)
     response.raise_for_status()
+    if response.content.lstrip().startswith(b"<"):
+        raise ValueError("got a web page, not a CSV")
     path.write_bytes(response.content)
     time.sleep(1)  # be polite to a free website
     return "downloaded"
@@ -37,7 +39,7 @@ def main():
         for year in range(FIRST_SEASON, LAST_SEASON + 1):
             try:
                 result = download_one(league, year)
-            except requests.RequestException as err:
+            except (requests.RequestException, ValueError) as err:
                 result = f"FAILED ({err})"
             print(f"{league} {season_code(year)}: {result}")
 
