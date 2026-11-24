@@ -6,3 +6,4 @@ statsmodels
 requests
 ipykernel
 pytest
+pyarrow
