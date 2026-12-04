@@ -140,3 +140,7 @@ Then run the notebooks in order, 01 through 06. Notebook 01 creates the processe
 ## Author
 
 Ella Feagans, University of Notre Dame (B.B.A. Finance, intended second major in Computer Science, Class of 2030)
+
+## Acknowledgments
+
+I used Claude (Anthropic) as a tutor and coding assistant throughout this project. It explained concepts and suggested code and README drafts; I typed, ran and verified code, made the analysis decisions and checked every result against the data.
