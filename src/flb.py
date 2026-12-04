@@ -2,6 +2,7 @@
 
 import numpy as np
 import statsmodels.api as sm
+import pandas as pd
 
 
 def logit(p):
@@ -37,3 +38,28 @@ def fit_slope(data, book):
     )
     b, se = m.params["logit_p"], m.bse["logit_p"]
     return b, b - 1.96 * se, b + 1.96 * se, d["match_id"].nunique()
+
+
+def add_fair_probs_power(bets, book):
+    """Add power-method fair probabilities as `pp_{book}`.
+
+    For each match, finds k so that the implied probabilities raised to k
+    sum to 1 (by bisection). Removes proportionally more margin from
+    longshots than the multiplicative method. Matches missing odds get NaN.
+    """
+    imp = 1 / bets[f"odds_{book}"]
+    by_match = imp.groupby(bets["match_id"])
+    complete = by_match.transform("count") == 3
+
+    lo = pd.Series(1.0, index=bets.index)
+    hi = pd.Series(5.0, index=bets.index)
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        total = (imp**mid).groupby(bets["match_id"]).transform("sum")
+        too_big = total > 1
+        lo = lo.where(~too_big, mid)
+        hi = hi.where(too_big, mid)
+
+    k = (lo + hi) / 2
+    bets[f"pp_{book}"] = (imp**k).where(complete)
+    return bets

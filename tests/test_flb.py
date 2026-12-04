@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.flb import add_fair_probs, logit
+from src.flb import add_fair_probs, add_fair_probs_power, logit
 
 
 def make_match(odds):
@@ -34,3 +34,15 @@ def test_overround_matches_hand_calculation():
 def test_missing_odds_give_nan():
     df = add_fair_probs(make_match([2.0, np.nan, 4.0]), "B365")
     assert df["p_B365"].isna().all()
+
+
+def test_power_probs_sum_to_one():
+    df = add_fair_probs_power(make_match([2.0, 3.5, 4.0]), "B365")
+    assert df["pp_B365"].sum() == pytest.approx(1.0)
+
+
+def test_power_takes_more_from_longshots():
+    df = add_fair_probs(make_match([1.3, 5.0, 9.5]), "B365")
+    df = add_fair_probs_power(df, "B365")
+    longshot = df.iloc[2]
+    assert longshot["pp_B365"] < longshot["p_B365"]
