@@ -1,7 +1,7 @@
 """Download football-data.co.uk match CSVs into data/raw/."""
 
-from pathlib import Path
 import time
+from pathlib import Path
 
 import requests
 
@@ -32,6 +32,7 @@ def download_one(league, start_year):
     path.write_bytes(response.content)
     time.sleep(1)  # be polite to a free website
     return "downloaded"
+
 
 def main():
     RAW_DIR.mkdir(parents=True, exist_ok=True)

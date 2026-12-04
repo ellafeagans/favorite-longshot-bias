@@ -2,13 +2,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.flb import logit, add_fair_probs
+from src.flb import add_fair_probs, logit
 
 
 def make_match(odds):
     """One match with home, draw and away odds, in the long format."""
-    return pd.DataFrame({"match_id": [0, 0, 0], "outcome": ["H", "D", "A"],
-                         "odds_B365": odds})
+    return pd.DataFrame(
+        {"match_id": [0, 0, 0], "outcome": ["H", "D", "A"], "odds_B365": odds}
+    )
 
 
 def test_logit_of_half_is_zero():
@@ -26,7 +27,7 @@ def test_fair_probs_sum_to_one():
 
 def test_overround_matches_hand_calculation():
     df = add_fair_probs(make_match([8.0, 5.5, 1.33]), "B365")
-    expected = 1/8 + 1/5.5 + 1/1.33 - 1
+    expected = 1 / 8 + 1 / 5.5 + 1 / 1.33 - 1
     assert df["overround_B365"].iloc[0] == pytest.approx(expected)
 
 
